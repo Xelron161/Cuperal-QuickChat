@@ -19,5 +19,6 @@ This is a simple and easy-to-use AI interface built for Ollama. You can customis
 
 You can host QuickChat by doing running these:
 1. `ollama serve`
-2. `cd ~/path/to/quickchat`
-3. `python3 -m http.server 8000 --bind 0.0.0.0`
+2. `ollama pull gemma3:270m` (recommended if you don't have Gemma 3 270m installed)
+3. `cd ~/path/to/quickchat`
+4. `python3 -m http.server 8000 --bind 0.0.0.0`
