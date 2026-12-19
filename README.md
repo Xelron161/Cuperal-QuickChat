@@ -14,3 +14,10 @@ This is a simple and easy-to-use AI interface built for Ollama. You can customis
 ## Snapshot
 
 ![Snapshot of QuickChat](QuickChatSnapshot.png)
+
+## How to host it
+
+You can host QuickChat by doing running these:
+1. `ollama serve`
+2. `cd ~/path/to/quickchat`
+3. `python3 -m http.server 8000 --bind 0.0.0.0`
