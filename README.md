@@ -25,7 +25,7 @@ You can host QuickChat by doing running these:
 
 ### Copy and paste this into terminal to download + host QuickChat:
 ```bash
-git clone --branch v1.0 https://github.com/Xelron161/Cuperal-QuickChat.git
+curl -L https://raw.githubusercontent.com/Xelron161/Cuperal-QuickChat/v1.0/index.html -o index.html
 ollama serve
 ollama pull gemma3:270m
 cd ~/Cuperal-QuickChat
