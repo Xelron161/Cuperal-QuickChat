@@ -23,8 +23,9 @@ You can host QuickChat by doing running these:
 3. `cd ~/path/to/quickchat`
 4. `python3 -m http.server 8000 --bind 0.0.0.0`
 
-### Copy + paste this to host QuickChat:
+### Copy and paste this into terminal to host QuickChat:
 ```bash
+git clone --branch v1.0 https://github.com/Xelron161/Cuperal-QuickChat.git
 ollama serve
 ollama pull gemma3:270m
 cd ~/Cuperal-QuickChat
