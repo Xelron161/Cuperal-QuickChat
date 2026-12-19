@@ -22,3 +22,11 @@ You can host QuickChat by doing running these:
 2. `ollama pull gemma3:270m` (recommended if you don't have Gemma 3 270m installed)
 3. `cd ~/path/to/quickchat`
 4. `python3 -m http.server 8000 --bind 0.0.0.0`
+
+### Copy + paste this to host QuickChat:
+```bash
+ollama serve
+ollama pull gemma3:270m
+cd ~/QuickChat
+python3 -m http.server 8000 --bind 0.0.0.0
+```
