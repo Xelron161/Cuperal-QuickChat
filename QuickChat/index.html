@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Cuperal QuickChat</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+	<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: Montserrat, sans-serif;
+			margin: 0;
+			padding: 15px;
+			padding-bottom: 90px;
+		}
+
+		h2 {
+			font-weight: 300;
+			top: 0;
+			position: fixed;
+			z-index: 50;
+			background: white;
+			box-shadow: 0px 0px 10px 10px white;
+		}
+
+		#messages {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.welcome {
+			text-align: center;
+			margin: 150px 0;
+			font-size: 30px;
+			font-weight: 400;
+		}
+
+		.message, .answer, .error {
+			padding: 12px 16px;
+			border-radius: 22px;
+			max-width: 75%;
+			overflow-wrap: anywhere;
+			animation: fadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+			margin: 0;
+			white-space: pre-wrap;
+		}
+
+		.message {
+			background: #FED;
+			align-self: flex-end;
+		}
+
+		.answer {
+			background: #9FD;
+			align-self: flex-start;
+		}
+
+		.error {
+			background: #FDD;
+			color: #900;
+			align-self: flex-start;
+		}
+
+		@keyframes fadeRise {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.textbox {
+			display: flex;
+			position: fixed;
+			bottom: 0;
+			left: 0;
+			width: 100%;
+			padding: 10px;
+			background: white;
+			gap: 8px;
+		}
+
+		input {
+			flex: 1;
+			min-width: 0;
+			padding: 12px 16px;
+			border-radius: 30px;
+			border: 1px solid #CCC;
+			font-family: inherit;
+			outline: none;
+		}
+
+		input:focus {
+			border-color: #FFAA00;
+		}
+
+		button {
+			width: 48px;
+			border-radius: 30px;
+			border: none;
+			font-size: 20px;
+			color: white;
+			background: linear-gradient(135deg, #FFAA00 45%, #00FFCC 100%);
+			cursor: pointer;
+		}
+
+		button:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+	/* Paragraphs */
+	.answer p {
+		margin: 6px 0;
+	}
+
+	.answer h1,
+	.answer h2,
+	.answer h3,
+	.answer h4 {
+		line-height: 1.3;
+		margin: 14px 0 6px;
+	}
+
+	.answer h1 { font-size: 1.5em; }
+	.answer h2 { font-size: 1.3em; }
+	.answer h3 { font-size: 1.15em; }
+	.answer h4 { font-size: 1em; }
+
+	/* Lists */
+	.answer ul,
+	.answer ol {
+		margin: 6px 0;
+		padding-left: 24px;
+	}
+
+	.answer li {
+		margin: 3px 0;
+	}
+
+	/* Code blocks */
+	.answer pre {
+		background: #202020;
+		color: #F5F5F5;
+		padding: 14px;
+		border-radius: 12px;
+		overflow-x: auto;
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	.answer pre code {
+		background: none;
+		padding: 0;
+		color: inherit;
+	}
+
+	/* Inline code */
+	.answer :not(pre) > code {
+		background: rgba(0, 0, 0, 0.08);
+		padding: 2px 5px;
+		border-radius: 5px;
+		font-family: monospace;
+	}
+
+	/* Blockquotes */
+	.answer blockquote {
+		border-left: 3px solid #00AA88;
+		margin: 10px 0;
+		padding: 2px 12px;
+		opacity: 0.85;
+	}
+
+	/* Horizontal rules */
+	.answer hr {
+		border: none;
+		border-top: 1px solid rgba(0, 0, 0, 0.15);
+		margin: 12px 0;
+	}
+
+	/* Tables */
+	.answer table {
+		border-collapse: collapse;
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		font-size: 13px;
+	}
+
+	.answer th,
+	.answer td {
+		padding: 7px 10px;
+		border: 1px solid rgba(0, 0, 0, 0.15);
+		text-align: left;
+	}
+
+	/* Links */
+	.answer a {
+		color: #006B55;
+		text-decoration: underline;
+	}
+
+	/* Images */
+	.answer img {
+		max-width: 100%;
+		height: auto;
+		border-radius: 10px;
+	}
+
+	/* Remove outer spacing */
+	.answer > :first-child {
+		margin-top: 0;
+	}
+
+	.answer > :last-child {
+		margin-bottom: 0;
+	}
+
+	</style>
+</head>
+
+<body>
+
+	<h2>QuickChat</h2>
+
+	<p class="welcome" id="welcome">
+		Hey! How can I help?
+	</p>
+
+	<div id="messages"></div>
+
+	<div class="textbox">
+		<input id="message" placeholder="Type your message here">
+		<button id="send" title="Generate response">✦</button>
+	</div>
+
+	<script>
+		const api = "http://localhost:11434/api/chat";
+		const model = "gemma3:270m";
+
+		let messages = [];
+
+		const input = document.getElementById("message");
+		const container = document.getElementById("messages");
+		const button = document.getElementById("send");
+
+		function displayMessage(text, className) {
+			const element = document.createElement("p");
+
+			element.classList.add(className);
+			element.textContent = text;
+
+			container.appendChild(element);
+
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: "smooth"
+			});
+
+			return element;
+		}
+
+		async function answer(question) {
+			messages.push({
+				role: "user",
+				content: question
+			});
+
+			try {
+				const response = await fetch(api, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						model: model,
+						messages: messages,
+						stream: false
+					})
+				});
+
+				if (!response.ok) {
+					throw new Error("HTTP " + response.status);
+				}
+
+				const data = await response.json();
+
+				const reply = data.message.content;
+
+				messages.push({
+					role: "assistant",
+					content: reply
+				});
+
+				return reply;
+
+			} catch (error) {
+				messages.pop();
+				throw error;
+			}
+		}
+
+		async function add_message() {
+			const question = input.value.trim();
+
+			if (!question || button.disabled) return;
+
+			document.getElementById("welcome")?.remove();
+
+			displayMessage(question, "message");
+
+			input.value = "";
+			button.disabled = true;
+
+			const loading = displayMessage("Thinking...", "answer");
+
+			try {
+				const reply = await answer(question);
+
+				loading.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+
+			} catch (error) {
+				console.error(error);
+
+				loading.textContent =
+					"Sorry, something went wrong: " + error.message;
+
+				loading.classList.add("error");
+				loading.classList.remove("answer");
+
+			} finally {
+				button.disabled = false;
+				input.focus();
+			}
+		}
+
+		button.addEventListener("click", add_message);
+
+		input.addEventListener("keydown", function(event) {
+			if (event.key === "Enter") {
+				add_message();
+			}
+		});
+	</script>
+
+</body>
+</html>
