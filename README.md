@@ -27,6 +27,6 @@ You can host QuickChat by doing running these:
 ```bash
 ollama serve
 ollama pull gemma3:270m
-cd ~/QuickChat
+cd ~/Cuperal-QuickChat
 python3 -m http.server 8000 --bind 0.0.0.0
 ```
